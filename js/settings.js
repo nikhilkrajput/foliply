@@ -6,6 +6,6 @@ export function settings(){
   const fill=()=>body.replaceChildren(seg('Look','theme',[['auto','Auto'],['light','Paper'],['dark','Slate']]),seg('I write with my','hand',[['right','Right hand'],['left','Left hand']]),
     seg('A finger','fingerDraw',[['auto','Auto'],['on','Draws'],['off','Scrolls']]),h('p.hint',{style:'margin-top:-14px'},'Auto: a finger draws until you use a pen, then it scrolls.'),
     sw('Margin marks','marks','Turn a drawn ★ ? ! ✓ into a mark.'),sw('Dim PDFs on slate','dimPdf','Softens white pages in the dark look.'),
-    h('p.hint',{},'Bhurja keeps everything on this device. It has no account and sends nothing anywhere.'));
+    h('p.hint',{},'Foliply keeps everything on this device. It has no account and sends nothing anywhere.'));
   fill();panel('settings','Settings',body);
 }

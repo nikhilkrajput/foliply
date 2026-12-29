@@ -19,7 +19,7 @@ export function zip(entries){
 export function unzip(buf){
   const u=new Uint8Array(buf),v=new DataView(buf),dec=new TextDecoder(),out=new Map();
   let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
-  if(e<0)throw new Error('This is not a Bhurja backup file.');
+  if(e<0)throw new Error('This is not a Foliply backup file.');
   let p=v.getUint32(e+16,true);
   for(let i=v.getUint16(e+10,true);i--;){
     if(v.getUint32(p,true)!==0x02014b50)throw new Error('The backup file is damaged.');

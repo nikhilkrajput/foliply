@@ -21,7 +21,7 @@ const route=()=>going=going.then(async()=>{
 });
 export async function boot(){
   on('error',e=>toast(e?.name==='QuotaExceededError'?'This device is out of space. Your last change was not saved. Back up and delete something.':'Something went wrong: '+(e?.message||e)));
-  try{await db.open(location.search.includes('test')?'bhurja-test':'bhurja');}catch(e){app.replaceChildren(h('p.none',{style:'padding:12vh 24px'},'Bhurja cannot store notes in this browser. Private windows often block storage. Open it in a normal window.'));console.error(e);return;}
+  try{await db.open(location.search.includes('test')?'bhurja-test':'bhurja'/* first name of the app; kept so old notes stay */);}catch(e){app.replaceChildren(h('p.none',{style:'padding:12vh 24px'},'Foliply cannot store notes in this browser. Private windows often block storage. Open it in a normal window.'));console.error(e);return;}
   await loadCfg();theme();on('cfg',k=>{if(['theme','dimPdf','hand'].includes(k))retheme();});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
   if(!cfg.firstRun){await document.fonts?.load('16px "Atkinson Hyperlegible Next"').catch(()=>{});await makeWelcome();setCfg('firstRun',Date.now());}
   document.fonts?.load('16px "Atkinson Hyperlegible Next"').then(()=>S.doc&&emit('ink')).catch(()=>{});

@@ -27,8 +27,8 @@ async function fill(){
     grid.replaceChildren(...l.map((d,i)=>card(d,th.get(d.id),i)));
     if(!l.length)grid.replaceChildren(h('p.none',{style:'grid-column:1/-1'},docs.length?`Nothing on the shelf is called “${q}”.`:'The shelf is empty. Start a notebook, or add a PDF to write over.'));};
   const due=docs.length>1&&(Date.now()-(cfg.lastBackup||cfg.firstRun)>6048e5||cfg.strokesSince>500);
-  root.replaceChildren(h('header.mast',{},h('h1',{},'Bhurja'),h('span.dev',{lang:'hi'},'भूर्ज'),h('div.tools',{},h('label.find',{html:icon('search',22)},h('input',{type:'search',placeholder:'Find on the shelf','aria-label':'Find on the shelf',value:q,oninput:e=>{q=e.target.value;paint();}})),ib('settings','Settings',settings),
-      ib('more','More',e=>menu(e.currentTarget,[{icon:cfg.sort==='name'?'rewind':'text',label:cfg.sort==='name'?'Sort by last used':'Sort by name',run(){setCfg('sort',cfg.sort==='name'?'recent':'name');paint();}},'-',{icon:'download',label:'Back up everything',run:()=>backupAll().catch(fail)},{icon:'upload',label:'Restore a backup',run:()=>pick('.bhurja,application/zip,application/octet-stream')}])))),
+  root.replaceChildren(h('header.mast',{},h('h1',{},'Foliply'),h('div.tools',{},h('label.find',{html:icon('search',22)},h('input',{type:'search',placeholder:'Find on the shelf','aria-label':'Find on the shelf',value:q,oninput:e=>{q=e.target.value;paint();}})),ib('settings','Settings',settings),
+      ib('more','More',e=>menu(e.currentTarget,[{icon:cfg.sort==='name'?'rewind':'text',label:cfg.sort==='name'?'Sort by last used':'Sort by name',run(){setCfg('sort',cfg.sort==='name'?'recent':'name');paint();}},'-',{icon:'download',label:'Back up everything',run:()=>backupAll().catch(fail)},{icon:'upload',label:'Restore a backup',run:()=>pick('.foliply,.bhurja,application/zip,application/octet-stream')}])))),
     due?h('div.note',{},h('span',{},'Your notes live only on this device. Keep a backup file somewhere safe.'),btn('Back up now',()=>backupAll().then(fill).catch(fail),'main')):'',grid,
     h('div.add',{},btn('Add PDF',()=>pick('application/pdf,.pdf'),'','page'),btn('New notebook',newBook,'main','plus')));paint();
 }
@@ -38,7 +38,7 @@ function card(d,url,i){
   return h('article.card',{style:`--i:${Math.min(i,14)}`},c,h('div.meta',{},h('div',{},h('b',{},d.title),h('small',{},`${d.pageCount} ${d.pageCount===1?'page':'pages'}, ${ago(d.updatedAt)}`)),ib('more','Options for '+d.title,e=>menu(e.currentTarget,[
     {icon:'edit',label:'Rename',async run(){const t=await ask('Rename',{value:d.title,ok:'Save'});if(t){d.title=t;await db.put('docs',d);fill();}}},
     d.kind!=='pdf'&&{icon:'marker',label:'Change cover colour',async run(){d.cover=(k+1)%6;await db.put('docs',d);fill();}},
-    {icon:'copy',label:'Duplicate',async run(){await duplicateDoc(d).catch(fail);fill();}},{icon:'download',label:'Back up this one',async run(){save(await buildBackup([d.id]),d.title.replace(/[\\/:*?"<>|]/g,' ')+'.bhurja').catch(fail);}},'-',
+    {icon:'copy',label:'Duplicate',async run(){await duplicateDoc(d).catch(fail);fill();}},{icon:'download',label:'Back up this one',async run(){save(await buildBackup([d.id]),d.title.replace(/[\\/:*?"<>|]/g,' ')+'.foliply').catch(fail);}},'-',
     {icon:'trash',label:'Delete',danger:true,async run(){if(await ask(`Delete “${d.title}”?`,{text:'The pages and all ink on them will be removed from this device. This cannot be undone.',ok:'Delete',danger:true})){await deleteDoc(d).catch(fail);fill();}}}]))));
 }
 async function newBook(){
@@ -53,8 +53,8 @@ async function take(files){
   for(const f of files){
     try{
       if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){toast(`Adding ${f.name}…`);last=await importPdf(f);}
-      else if(/\.(bhurja|zip)$/i.test(f.name)){const n=await restore(await f.arrayBuffer());toast(`Restored ${n} ${n===1?'document':'documents'}.`);}
-      else toast(`${f.name} is not a PDF or a Bhurja backup.`);
+      else if(/\.(foliply|bhurja|zip)$/i.test(f.name)){const n=await restore(await f.arrayBuffer());toast(`Restored ${n} ${n===1?'document':'documents'}.`);}
+      else toast(`${f.name} is not a PDF or a Foliply backup.`);
     }catch(e){console.error(e);toast(e.message||'That file could not be added.');}
   }
   if(files.length===1&&last)open(last);else fill();

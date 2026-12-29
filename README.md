@@ -1,6 +1,6 @@
-# Bhurja 0.1.0
+# Foliply 0.1.1
 
-Write in thin, named sheets of ink over any PDF or notebook page. Rewind the ink, hide parts to test yourself, mark the margins. Open it: https://nikhilkrajput.github.io/bhurja/
+Write in thin, named sheets of ink over any PDF or notebook page. Rewind the ink, hide parts to test yourself, mark the margins. Open it: https://nikhilkrajput.github.io/foliply/
 
 Works on iPad, Android, iPhone and touch laptops. Offline, no account, nothing leaves the device.
 

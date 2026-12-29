@@ -34,11 +34,11 @@ const marks=()=>{bRew.classList.toggle('on',rewindOpen());bStudy.classList.toggl
 export async function openDesk(app,id){
   const doc=await loadDoc(id);let pdf=null;
   if(doc.blobId){const b=await db.get('blobs',doc.blobId);if(!b)throw new Error('The PDF for this document is missing. Restore it from a backup.');pdf=await openPdf(b.bytes.slice(0));}
-  app.replaceChildren(root);title.textContent=doc.title;texts=null;resetHistory();view.show(pdf,doc.lastPage||0);drawTabs();emit('tool');document.title=doc.title+' · Bhurja';
+  app.replaceChildren(root);title.textContent=doc.title;texts=null;resetHistory();view.show(pdf,doc.lastPage||0);drawTabs();emit('tool');document.title=doc.title+' · Foliply';
 }
 export function leaveDesk(){
   if(!S.doc)return;commitText();clearSel();closeRewind();endStudy();closeFan();closePanel();closePop();endFind();if(S.board)board();
-  S.doc.lastPage=view.currentPage();const u=S.doc.updatedAt;flush();if(S.doc.updatedAt===u)db.put('docs',S.doc);const last=thumbnail().catch(()=>{});view.close();document.title='Bhurja';return last.finally(()=>{});
+  S.doc.lastPage=view.currentPage();const u=S.doc.updatedAt;flush();if(S.doc.updatedAt===u)db.put('docs',S.doc);const last=thumbnail().catch(()=>{});view.close();document.title='Foliply';return last.finally(()=>{});
 }
 async function rename(){const t=await ask('Rename',{value:S.doc.title,ok:'Save'});if(t){S.doc.title=t;title.textContent=t;saveDoc();}}
 const rewind=()=>{endStudy();toggleRewind(root);marks();};
