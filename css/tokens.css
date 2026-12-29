@@ -1,0 +1,9 @@
+@font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url(../fonts/atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Anek Devanagari";src:url(../fonts/anek.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+:root{--desk:#E6EAEE;--surface:#F6F8F9;--paper:#FCFCFA;--text:#14213D;--muted:#55607A;--line:#CDD4DC;--accent:#1F3FBF;--on-accent:#fff;--mark:#F2A900;--on-mark:#14213D;--danger:#B3261E;--press:#E3E8EE;
+ --e2:0 8px 24px rgb(20 33 61/.14);--fast:120ms;--mid:220ms;--slow:420ms;--ease:cubic-bezier(.2,.8,.2,1);
+ --display:"Bricolage Grotesque","Anek Devanagari",system-ui,sans-serif;--ui:"Atkinson Hyperlegible Next","Anek Devanagari",system-ui,sans-serif;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);color-scheme:light}
+:root[data-theme=dark]{--desk:#10201D;--surface:#1A2E2A;--paper:#213832;--text:#EEF3EC;--muted:#A9BDB4;--line:#33504A;--accent:#8FB4FF;--on-accent:#10201D;--mark:#FFC247;--on-mark:#10201D;--danger:#FF8A80;--press:#26413B;--e2:0 8px 24px rgb(0 0 0/.4);color-scheme:dark}
+@media(prefers-reduced-motion:reduce){:root{--fast:0ms;--mid:0ms;--slow:0ms}}
