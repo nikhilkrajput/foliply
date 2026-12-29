@@ -65,7 +65,7 @@ input:not([type=range]):not([type=color]):not([type=checkbox]){height:46px;borde
 .dock>*{position:absolute;left:0;top:0;transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)))}
 .disc{width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;background:var(--surface);border:var(--hair) solid var(--line);box-shadow:var(--e2)}
 .disc i{position:absolute;left:50%;top:50%;width:calc(var(--q)*2);height:calc(var(--q)*2);border-radius:50%;border:var(--hair) solid var(--line);transform:translate(-50%,-50%)}
-.open .disc{animation:bloom var(--mid) var(--ease)}@keyframes bloom{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.fresh .disc{animation:bloom var(--mid) var(--ease)}@keyframes bloom{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 .dock.shut .disc{display:none}
 .tool{width:48px;height:48px;border-radius:50%}.small .tool{width:46px;height:46px}.tool.on{background:var(--text);color:var(--surface)}.tool.on:hover{background:var(--text)!important}
 .tool.inked::after{content:"";position:absolute;bottom:5px;left:50%;width:14px;height:3px;border-radius:2px;margin-left:-7px;background:var(--ink)}
@@ -118,6 +118,8 @@ dialog{color:inherit;background:var(--surface);border:var(--hair) solid var(--li
 .ribbon,.sbar{position:absolute;z-index:9;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));background:var(--surface);border:var(--hair) solid var(--line);border-radius:16px;box-shadow:var(--e2);display:flex;align-items:center;gap:4px;padding:6px;animation:up var(--mid) var(--ease)}@keyframes up{from{transform:translate(-50%,120%)}}
 .rtrack{position:relative;flex:1;min-width:0;height:52px;touch-action:none;cursor:ew-resize;border-radius:8px}.rhandle{position:absolute;top:1px;bottom:9px;width:5px;margin-left:-2.5px;border-radius:3px;background:var(--mark);pointer-events:none}.rhandle::after{content:"";position:absolute;left:50%;bottom:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--mark);border:3px solid var(--surface)}
 .rlabel{width:112px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}.speed{width:44px;height:44px;font-weight:700}
+.addp{position:absolute;left:0;top:0;z-index:4;min-height:48px;padding:0 20px;border-radius:24px;box-shadow:var(--e1)}.addp{transition:none}.addp:active{background:var(--press)}.boarding .addp,.rewinding .addp,.studying .addp{display:none!important}
+.sizes{display:flex;padding:2px;border-radius:26px;background:var(--surface);border:var(--hair) solid var(--line);box-shadow:var(--e2)}.sizes button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.sizes i{width:22px;border-radius:5px;background:currentColor}.sizes .on{background:var(--text);color:var(--surface)}.sizes button:active:not(.on){background:var(--press)}
 .rewinding .dock,.studying .dock,.rewinding .pno,.studying .pno,.studying .tabs{display:none}
 .sbar{padding:16px 12px 10px;gap:8px;overflow:hidden}.scount{flex:1;padding-left:6px;font:600 17px var(--display)}.sprog{position:absolute;left:0;top:0;right:0;height:6px;background:var(--press)}.sprog::after{content:"";display:block;height:100%;width:var(--p);background:var(--mark);transition:width var(--mid)}
 @media(max-width:699px){.rlabel{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);border-radius:8px;padding:6px 10px;width:max-content}.sbar{flex-wrap:wrap}.scount{flex-basis:100%}.sbar .btn{flex:1;padding:0 8px}}
@@ -143,9 +145,9 @@ dialog{color:inherit;background:var(--surface);border:var(--hair) solid var(--li
 /* tracing ply: one flat tint, one even blur, one hairline. Solid while a pen is down. */
 .plies{position:fixed;inset:0;width:100%;height:100%;display:none;contain:strict;z-index:-1}[data-look=vellum] .plies,[data-look=carbon] .plies{display:block}
 .plies rect{stroke:rgb(0 0 0/.12);stroke-width:1;vector-effect:non-scaling-stroke}.plies .sh{fill:#000;opacity:.035;stroke:none}.plies .ru{fill:none;stroke:var(--text);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.1}.plies g:nth-of-type(2) .ru{stroke-width:2.2;stroke-dasharray:0 20;stroke-linecap:round;vector-effect:none;opacity:.2}.mini2 .ru{display:none}
-[data-glass] :is(.top,.disc,.tab:not(.on),.panel,.pop,.fbar,.ribbon,.sbar,.selbar,.pno,.find input,.add .btn:not(.main),.ply){background:rgb(var(--tint)/var(--a));-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-color:var(--edge)}
+[data-glass] :is(.top,.disc,.sizes,.tab:not(.on),.panel,.pop,.fbar,.ribbon,.sbar,.selbar,.pno,.find input,.add .btn:not(.main),.ply){background:rgb(var(--tint)/var(--a));-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-color:var(--edge)}
 [data-glass] :is(.find input,.add .btn:not(.main)){--a:.66;--blur:20px}
-[data-glass].inking :is(.top,.disc,.tab:not(.on),.panel,.pop,.fbar,.ribbon,.sbar,.pno){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-glass].inking :is(.top,.disc,.sizes,.tab:not(.on),.panel,.pop,.fbar,.ribbon,.sbar,.pno){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 .fan>.plies{position:absolute;z-index:0;opacity:0;transition:opacity var(--slow)}.fan.in>.plies{opacity:1}.fview,.fside{position:relative;z-index:1}
 
 /* Litho: black on white, nothing moves, pressed means inverted */

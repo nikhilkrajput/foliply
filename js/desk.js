@@ -26,6 +26,8 @@ export function buildDesk(theme){
   root=h('div.desk',{},stage,h('header.top',{},ib('back','Back to the shelf',()=>location.hash='#/shelf'),title,tb('search','Find',search),h('i.cut.wide'),bs,bRew,bStudy,h('i.cut.wide'),tb('trail','Trail',trail),tb('board','Board',board),ib('more','More',more)),
     h('button.edge.p',{type:'button','data-hit':'1','aria-label':'Previous page',html:icon('back',30),onclick:()=>view.goPage(view.currentPage()-1)}),h('button.edge.n',{type:'button','data-hit':'1','aria-label':'Next page',html:icon('back',30),onclick:nextBoard}),
     h('button.btn.leave',{type:'button',onclick:board},'Leave board'),pno);
+  const addb=h('button.btn.addp',{type:'button','data-hit':'1',html:icon('plus',20),onclick:async()=>{addb.disabled=true;try{clearSel();commitText();const n=S.pages.length;await addPage(n-1);view.goPage(n);}catch(e){fail(e);}finally{addb.disabled=false;}}},h('span',{},'Add page'));stage.append(addb);
+  on('view',()=>{const p=S.pages.at(-1);if(!p)return;const q=view.toScreen(p,view.pageW(p)/2,p.h),off=q.y>view.V.h||q.y<-80;addb.style.display=off?'none':'';if(!off)addb.style.transform=`translate(${view.pageW(p)*view.V.z>view.V.w?view.V.w/2:q.x}px,${q.y+16}px) translateX(-50%)`;});
   view.initView(stage);mountSheets(root);mountDock(root);mountTrail();
   attachInput(stage,{...handlers,pan:view.pan,zoom:view.zoomAt,fling:view.flingBy,touch:view.stopFling,panOnly:()=>!!S.study,undo:()=>{if(!S.study){clearSel();undo()&&toast('Undone.');}},redo:()=>{if(!S.study){clearSel();redo()&&toast('Redone.');}}});
   on('view',()=>{const n=`${view.currentPage()+1} / ${S.pages.length}`;if(pno.textContent!==n)pno.textContent=n;});

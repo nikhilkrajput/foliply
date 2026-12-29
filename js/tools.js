@@ -197,7 +197,7 @@ function glow(){
 const TOOLS={pen:penTool,marker:penTool,veil:penTool,shape:penTool,eraser,lasso,text,laser};
 export const handlers={
   start(q){closePop();if(S.study){const l=toPage(q.x,q.y);if(l)tapVeil(l);return false;}if(S.tool!=='lasso')clearSel();const t=TOOLS[S.tool];const r=t.start(q);if(r!==false)emit('drawing',true);return r;},
-  move(p,pr){TOOLS[S.tool].move(p,pr);},end(){TOOLS[S.tool].end();emit('drawing',false);},cancel(){TOOLS[S.tool].cancel();emit('drawing',false);},
+  move(p,pr){TOOLS[S.tool].move(p,pr);},end(){try{TOOLS[S.tool].end();}finally{emit('drawing',false);}},cancel(){try{TOOLS[S.tool].cancel();}finally{emit('drawing',false);}},
   tap(q){if(S.study){const l=toPage(q.x,q.y);if(l)tapVeil(l);}else if(S.tool==='text'||S.tool==='lasso'){if(TOOLS[S.tool].start(q)!==false)TOOLS[S.tool].end();}},
 };
 on('view',()=>{if(sel)placeSel();});on('settle',()=>{if(sel){if(!sel.el.isConnected)clearSel();else placeSel();}if(edit&&edit.t.isConnected){const k=V.zr;Object.assign(edit.t.style,{left:edit.x*k+'px',top:edit.y*k-3+'px',width:edit.w*k+8+'px',font:`${edit.size*k}px/1.35 ${FONT}`});}else if(edit)commitText();});

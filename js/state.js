@@ -20,8 +20,10 @@ export const defaults={
 export const cfg=structuredClone(defaults);
 export async function loadCfg(){
   for(const{key,value}of await db.all('settings'))if(key==='theme'&&cfg.look==='auto')cfg.look={light:'paper',dark:'slate'}[value]||'auto';else if(key in cfg)cfg[key]=key==='pens'?{...cfg.pens,...value}:value;
-  S.pen=cfg.pen;
+  S.pen=cfg.pen;inkColour(cfg.pens[S.pen].color);
 }
+/** One ink colour for every pen, shape and typed text. Highlighter and veil keep their own. */
+export function inkColour(c){for(const k of['fountain','ball','pencil','chalk','shape','text'])cfg.pens[k]={...cfg.pens[k],color:c};}
 export function setCfg(k,v){cfg[k]=v;db.put('settings',{key:k,value:v}).catch(fail);emit('cfg',k);}
 export const fail=e=>{console.error(e);emit('error',e);};
 

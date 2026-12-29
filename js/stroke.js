@@ -2,9 +2,9 @@
 import{rdp}from'./geometry.js';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const PENS={
-  fountain:{name:'Fountain pen',r:(w,p)=>w/2*(.3+.95*Math.pow(p,.7)),taper:1,sizes:[1.6,2.6,4.2]},
-  ball:{name:'Ballpoint',r:(w,p)=>w/2*(.85+.15*p),taper:0,sizes:[1,1.6,2.6]},
-  pencil:{name:'Pencil',r:(w,p)=>w/2*(.6+.5*p),taper:0,alpha:.88,grain:'fine',sizes:[1.4,2.4,5]},
+  fountain:{name:'Fountain pen',r:(w,p)=>w/2*(.3+.95*Math.pow(p,.7)),taper:1,nib:1,sizes:[1.6,2.6,4.2]},
+  ball:{name:'Ballpoint',r:w=>w/2*.95,taper:0,sizes:[1,1.6,2.6]},
+  pencil:{name:'Pencil',r:(w,p)=>w/2*(.75+.5*p),taper:0,alpha:.8,grain:'fine',sizes:[1.4,2.4,5]},
   chalk:{name:'Chalk',r:(w,p)=>w/2*(.8+.25*p),taper:0,alpha:.95,grain:'coarse',sizes:[3,5,9]},
   marker:{name:'Highlighter',flat:1,alpha:.45,sizes:[8,13,20]},
   veil:{name:'Veil',flat:1,sizes:[14,20,30]},
@@ -44,6 +44,8 @@ function samples(a,tool,size){
     }
   }
   o.push({x:a[(n-1)*4],y:a[(n-1)*4+1],r:r(n-1)});
+  // a broad nib held at 45 degrees: thick one way, thin the other
+  if(P.nib&&o.length>2){const g=o.map((q,i)=>{const a=o[Math.max(0,i-2)],b=o[Math.min(o.length-1,i+2)];return .68+.6*Math.abs(Math.sin(Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/4));});o.forEach((q,i)=>q.r*=(g[Math.max(0,i-1)]+g[i]+g[Math.min(o.length-1,i+1)])/3);}
   if(P.taper&&o.length>4){
     let l=0;const T=Math.max(4,size*2.2);
     for(let i=0;i<o.length&&l<T;i++){if(i)l+=Math.hypot(o[i].x-o[i-1].x,o[i].y-o[i-1].y);o[i].r*=.4+.6*Math.min(1,l/T);}

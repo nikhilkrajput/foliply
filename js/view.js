@@ -15,7 +15,7 @@ export function initView(stage){
 }
 function resize(){
   const r=V.el.getBoundingClientRect();if(!r.width||(r.width===V.w&&r.height===V.h))return;
-  const c=V.w?at(V.w/2,V.h/3):null;V.w=r.width;V.h=r.height;
+  const c=V.w?at(V.w/2,V.h/3):null;V.w=r.width;V.h=r.height;V.bottom=V.w<700?372:120; // room for “Add page” clear of the tools
   V.wet.width=V.w*dpr();V.wet.height=V.h*dpr();clearWet();
   if(!S.doc)return;
   if(c){V.x=c.x-V.w/2/V.z;V.y=c.y-V.h/3/V.z;}
@@ -30,7 +30,7 @@ function layout(){
 export const fitZoom=()=>Math.min((V.w-(V.w<700?12:96))/V.W,V.w<700?9:1.7);
 export const minZoom=()=>Math.min(.5,fitZoom()*.6);
 export function show(pdf,pageIdx=0){
-  V.pdf=pdf;const r=V.el.getBoundingClientRect();V.w=r.width;V.h=r.height;V.wet.width=V.w*dpr();V.wet.height=V.h*dpr();
+  V.pdf=pdf;const r=V.el.getBoundingClientRect();V.w=r.width;V.h=r.height;V.bottom=V.w<700?372:120;V.wet.width=V.w*dpr();V.wet.height=V.h*dpr();
   dropAll();layout();V.z=V.zr=fitZoom();goPage(pageIdx,false);settle(0);
 }
 export function close(){stopFling();cancelAnimationFrame(raf);clearTimeout(timer);dropAll();V.pdf?.loadingTask?.destroy();V.pdf=null;}
