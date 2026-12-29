@@ -12,14 +12,14 @@ export const S={
   tool:'pen',pen:'fountain',penSeen:false,
 };
 export const defaults={
-  theme:'auto',hand:'right',fingerDraw:'auto',marks:true,dimPdf:true,dockOpen:true,
+  look:'auto',accent:'neel',solid:false,readLang:'latin',hand:'right',fingerDraw:'auto',marks:true,dimPdf:true,dockOpen:true,
   pens:{fountain:{color:'#1F3FBF',size:2.6},ball:{color:'#14213D',size:1.6},pencil:{color:'#14213D',size:2.4},chalk:{color:'#EEF3EC',size:5},
     marker:{color:'#FFD84A',size:13},veil:{color:'#F2A900',size:20},shape:{color:'#1F3FBF',size:1.6},text:{color:'#14213D',size:16}},
   recent:['#14213D','#1F3FBF','#C2272D','#1E7A4C'],sort:'recent',lastTemplate:'ruled',lastBackup:0,strokesSince:0,firstRun:0,pen:'fountain',
 };
 export const cfg=structuredClone(defaults);
 export async function loadCfg(){
-  for(const{key,value}of await db.all('settings'))if(key in cfg)cfg[key]=key==='pens'?{...cfg.pens,...value}:value;
+  for(const{key,value}of await db.all('settings'))if(key==='theme'&&cfg.look==='auto')cfg.look={light:'paper',dark:'slate'}[value]||'auto';else if(key in cfg)cfg[key]=key==='pens'?{...cfg.pens,...value}:value;
   S.pen=cfg.pen;
 }
 export function setCfg(k,v){cfg[k]=v;db.put('settings',{key:k,value:v}).catch(fail);emit('cfg',k);}
@@ -36,7 +36,10 @@ export function inkOn(color,dark){
   if(dark)return toDark.get(color)||(lum(color)<.5?mix(color,255,.6):color);
   return toLight.get(color)||(lum(color)>.8?mix(color,0,.55):color);
 }
-export const isDark=()=>S.board||cfg.theme==='dark'||cfg.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
+/** Looks. The teaching board is always slate. */
+export const DARK=['slate','carbon','blueprint'];
+export const look=()=>S.board?'slate':cfg.look==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'slate':'paper'):cfg.look;
+export const isDark=()=>DARK.includes(look());
 export const darkPaper=pg=>pg.source==='blank'&&(pg.template==='slate'||isDark());
 
 // ---- documents in memory
@@ -44,9 +47,11 @@ export const pageItems=p=>S.strokes.get(p.id)||[];
 export const sheet=id=>S.sheets.find(s=>s.id===id);
 export const activeSheet=()=>sheet(S.doc.activeSheetId)||S.sheets[0];
 export const orderedSheets=()=>S.doc.sheetOrder.map(sheet).filter(Boolean);
-export function itemsAt(p,T=S.T){
-  const ord=new Map(orderedSheets().map((s,i)=>[s.id,s.visible?i:-1]));
-  return pageItems(p).filter(s=>(ord.get(s.sheetId)??-1)>=0&&(T===null?!s.deletedAt:s.createdAt<=T&&(!s.deletedAt||s.deletedAt>T)))
+/** Items to show, in drawing order. vis: Set of sheet ids to use instead of the visible ones. */
+export function itemsAt(p,T=S.T,vis){
+  const ord=new Map(orderedSheets().map((s,i)=>[s.id,(vis?vis.has(s.id):s.visible)?i:-1]));
+  const l=pageItems(p).filter(s=>(ord.get(s.sheetId)??-1)>=0&&(T===null?!s.deletedAt:s.createdAt<=T&&(!s.deletedAt||s.deletedAt>T)));
+  return l
     .sort((a,b)=>ord.get(a.sheetId)-ord.get(b.sheetId)||a.createdAt-b.createdAt);
 }
 export function touchSession(){

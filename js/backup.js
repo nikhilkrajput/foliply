@@ -9,7 +9,7 @@ import{toast,h}from'./ui.js';
 const enc=new TextEncoder(),dec=new TextDecoder(),J=o=>enc.encode(JSON.stringify(o));
 const b64=f=>{const u=new Uint8Array(f.buffer,f.byteOffset,f.byteLength);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s);};
 const un64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Float32Array(u.buffer);};
-const safe=s=>s.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'Foliply';
+export const safe=s=>s.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'Foliply';
 export async function save(blob,name){
   const f=new File([blob],name,{type:blob.type});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){
@@ -53,7 +53,7 @@ export async function backupAll(){
 }
 const ready=p=>Promise.all(itemsAt(p).filter(s=>s.blobId).map(s=>imageReady(s.blobId)));
 const jpg=(c,t='image/jpeg',q=.9)=>new Promise(r=>c.toBlob(r,t,q));
-export async function exportPng(p){await ready(p);await save(await jpg(await composite(p,2.5),'image/png'),`${safe(S.doc.title)} p${p.index+1}.png`);}
+export async function exportPng(p){await ready(p);await save(await jpg(await composite(p,4),'image/png'),`${safe(S.doc.title)} p${p.index+1}.png`);}
 export function svgOf(p){
   const W=pageW(p),dark=p.template==='slate',esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);let o='';
   for(const s of itemsAt(p)){
@@ -77,16 +77,14 @@ export function makePdf(pages,title=''){
   const x=len,t=3+n*3;add(`xref\n0 ${t+1}\n0000000000 65535 f \n`+Array.from({length:t},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${t+1}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
 }
-export async function pdfOf(progress){
+/** Pages as sharp pictures: used when the original PDF is protected and cannot be edited. */
+export async function pdfOf(progress,{pages=S.pages,sheets,veils}={}){
   const out=[];
-  for(const p of S.pages){await ready(p);const c=await composite(p,2.2),b=await jpg(c,'image/jpeg',.86);out.push({w:pageW(p),h:p.h,pw:c.width,ph:c.height,data:new Uint8Array(await b.arrayBuffer())});c.width=0;progress?.(out.length);}
+  for(const p of pages){await ready(p);const items=itemsAt(p,null,sheets).filter(s=>veils!=='none'||s.tool!=='veil'),c=await composite(p,3,{items}),b=await jpg(c,'image/jpeg',.9);out.push({w:pageW(p),h:p.h,pw:c.width,ph:c.height,data:new Uint8Array(await b.arrayBuffer())});c.width=0;progress?.(out.length);}
   return makePdf(out,S.doc.title);
 }
-export async function exportPdf(){
-  toast('Preparing the PDF…');await save(await pdfOf(n=>{if(n%5===0)toast(`Preparing the PDF… page ${n} of ${S.pages.length}`);}),safe(S.doc.title)+'.pdf');
-}
 export async function thumbnail(){
-  if(!S.doc||S.T!==null)return;const d=S.doc,p=S.pages[0];await ready(p);if(S.doc!==d)return;
-  const c=await composite(p,360/pageW(p));if(S.doc!==d)return;await db.put('thumbs',{docId:d.id,url:c.toDataURL('image/jpeg',.8)});
+  if(!S.doc||S.T!==null)return;const d=S.doc,shot=async p=>{await ready(p);if(S.doc!==d)return;const c=await composite(p,600/pageW(p));return c.toDataURL('image/jpeg',.82);};
+  const p=S.pages[0],q=S.pages[Math.min(S.pages.length-1,d.lastPage||0)],url=await shot(p),last=q===p?url:await shot(q);if(url&&last)await db.put('thumbs',{docId:d.id,url,last});
 }
 

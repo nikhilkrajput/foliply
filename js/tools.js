@@ -1,5 +1,5 @@
 // What a pen, finger or mouse does on the paper.
-import{S,cfg,now,on,emit,activeSheet,itemsAt,darkPaper,INKS,orderedSheets,uid,inkOn}from'./state.js';
+import{S,cfg,look,now,on,emit,activeSheet,itemsAt,darkPaper,INKS,orderedSheets,uid,inkOn}from'./state.js';
 import{PENS,pressureOf,simplify,packPts,bboxOf}from'./stroke.js';
 import{inPoly,distToSeg,fitShape,bounds}from'./geometry.js';
 import{recognise}from'./glyphs.js';
@@ -9,6 +9,8 @@ import{drawItem,layoutText,FONT}from'./render.js';
 import{makeItem}from'./model.js';
 import{h,ib,toast,popover,closePop,menu}from'./ui.js';
 import{tapVeil}from'./study.js';
+import{isWriting}from'./reader.js';
+import{turnIntoText}from'./typed.js';
 export const penKey=()=>S.tool==='pen'?S.pen:S.tool;
 export const style=()=>cfg.pens[penKey()]||cfg.pens.ball;
 export function setTool(t){if(S.tool!==t){clearSel();commitText();S.tool=t;}emit('tool');}
@@ -68,7 +70,7 @@ function drawWet(pred){
   if(!cur)return;clearWet();const l=cur.pts.at(-1),pts=[...cur.pts];if(cur.last)pts.push({...cur.last,p:l.p});
   for(const q of pred){const c=toPage(q.x,q.y,cur.pg);pts.push({x:c.x,y:c.y,p:l.p,t:l.t});}
   const x=wetTo(cur.pg);x.save();x.beginPath();x.rect(0,0,pageW(cur.pg),cur.pg.h);x.clip();
-  drawItem(x,{tool:cur.tool,color:cur.color,size:cur.size,pts:packPts(pts)},cur.dark);x.restore();
+  drawItem(x,{tool:cur.tool,color:cur.color,size:cur.size,pts:packPts(pts)},cur.dark,{litho:look()==='litho'});x.restore();
 }
 // Highlighter and veil lines that are almost level become level.
 function level(pts){
@@ -127,6 +129,7 @@ export function select(pg,items){
   clearSel();const host=pageEl(pg);if(!host)return;
   const b=items.reduce((a,s)=>[Math.min(a[0],s.bbox[0]),Math.min(a[1],s.bbox[1]),Math.max(a[2],s.bbox[2]),Math.max(a[3],s.bbox[3])],[1e9,1e9,-1e9,-1e9]);
   const bar=h('div.selbar',{},ib('edit','Colour',e=>colours(e.currentTarget)),ib('copy','Duplicate',dup),ib('sheets','Send to another sheet',e=>send(e.currentTarget)),
+    items.some(isWriting)?ib('type','Turn into text',()=>{const i=sel.items;clearSel();turnIntoText(pg,i);}):null,
     items.length===1&&items[0].text?ib('text','Edit text',()=>{const t=items[0];clearSel();editText(pg,t.pts[0],t.pts[1],t);}):null,ib('trash','Delete',()=>{const i=sel.items;clearSel();eraseItems(i);}));
   const grip=h('div.grip',{role:'button','aria-label':'Resize'}),el=h('div.sel',{'data-hit':'1',tabIndex:-1},bar,grip);
   sel={pg,items,b,el,m:{dx:0,dy:0,k:1}};placeSel();host.append(el);

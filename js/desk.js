@@ -12,7 +12,9 @@ import{mountSheets,draw as drawTabs,fan,closeFan}from'./sheets.js';
 import{toggleRewind,closeRewind,rewindOpen}from'./rewind.js';
 import{toggleStudy,endStudy}from'./study.js';
 import{mountTrail,toggleTrail}from'./trail.js';
-import{exportPdf,exportPng,exportSvg,thumbnail}from'./backup.js';
+import{savePdf}from'./pdfdialog.js';
+import{turnIntoText}from'./typed.js';
+import{exportPng,exportSvg,thumbnail}from'./backup.js';
 import{imageReady}from'./render.js';
 import{settings}from'./settings.js';
 import{h,ib,icon,menu,popover,closePop,closePanel,ask,toast}from'./ui.js';
@@ -21,13 +23,14 @@ export function buildDesk(theme){
   applyTheme=theme;const tb=(ic,l,f)=>h('button.tb.wide',{type:'button','aria-label':l,title:l,onclick:f,html:icon(ic,22)},h('span',{},l));
   stage=h('div.stage',{},h('div.world'),h('canvas.wet'));title=h('button.title',{type:'button',title:'Rename',onclick:rename});pno=h('button.pno',{type:'button','aria-label':'Pages',onclick:pages});
   bRew=tb('rewind','Rewind',rewind);bStudy=tb('study','Study',study);const bs=tb('sheets','Sheets',fan);bs.classList.remove('wide');
-  root=h('div.desk',{},stage,h('header.top',{},ib('back','Back to the shelf',()=>location.hash='#/shelf'),title,tb('search','Find',search),bs,bRew,bStudy,tb('trail','Trail',trail),tb('board','Board',board),ib('more','More',more)),
+  root=h('div.desk',{},stage,h('header.top',{},ib('back','Back to the shelf',()=>location.hash='#/shelf'),title,tb('search','Find',search),h('i.cut.wide'),bs,bRew,bStudy,h('i.cut.wide'),tb('trail','Trail',trail),tb('board','Board',board),ib('more','More',more)),
     h('button.edge.p',{type:'button','data-hit':'1','aria-label':'Previous page',html:icon('back',30),onclick:()=>view.goPage(view.currentPage()-1)}),h('button.edge.n',{type:'button','data-hit':'1','aria-label':'Next page',html:icon('back',30),onclick:nextBoard}),
     h('button.btn.leave',{type:'button',onclick:board},'Leave board'),pno);
   view.initView(stage);mountSheets(root);mountDock(root);mountTrail();
   attachInput(stage,{...handlers,pan:view.pan,zoom:view.zoomAt,fling:view.flingBy,touch:view.stopFling,panOnly:()=>!!S.study,undo:()=>{if(!S.study){clearSel();undo()&&toast('Undone.');}},redo:()=>{if(!S.study){clearSel();redo()&&toast('Redone.');}}});
   on('view',()=>{const n=`${view.currentPage()+1} / ${S.pages.length}`;if(pno.textContent!==n)pno.textContent=n;});
   on('thumb',()=>thumbnail().catch(console.warn));on('tool',marks);document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.board&&board._fs)board();});
+  let ink;on('drawing',v=>{clearTimeout(ink);const c=document.documentElement.classList;if(v)c.add('inking');else ink=setTimeout(()=>c.remove('inking'),300);});
   addEventListener('keydown',keys);return root;
 }
 const marks=()=>{bRew.classList.toggle('on',rewindOpen());bStudy.classList.toggle('on',!!S.study);};
@@ -59,8 +62,8 @@ const paper=p=>menu(pno,TEMPLATES.map(([id,l])=>({icon:p.template===id?'check':'
 function more(e){
   const small=innerWidth<700,p=S.pages[view.currentPage()],go=f=>()=>Promise.resolve(f()).catch(fail);
   menu(e.currentTarget,[...(small?[{icon:'rewind',label:'Rewind',run:rewind},{icon:'study',label:'Study',run:study},{icon:'trail',label:'Trail of marks',run:trail},{icon:'board',label:'Teaching board',run:board},{icon:'search',label:'Find text',run:search},'-']:[]),
-    {icon:'image',label:'Insert a picture',run:picture},{icon:'margin',label:S.doc.margin?'Remove the wide margin':'Add a wide margin',run(){clearSel();S.doc.margin=S.doc.margin?0:.42;saveDoc();emit('layout');}},'-',
-    {icon:'download',label:'Save as PDF',run:go(exportPdf)},{icon:'image',label:'Save page as picture',run:go(()=>exportPng(p))},{icon:'pen',label:'Save ink as SVG',run:go(()=>exportSvg(p))},'-',{icon:'settings',label:'Settings',run:settings}]);
+    {icon:'type',label:'Turn page into text',run:()=>{clearSel();turnIntoText(p,itemsAt(p));}},{icon:'image',label:'Insert a picture',run:picture},{icon:'margin',label:S.doc.margin?'Remove the wide margin':'Add a wide margin',run(){clearSel();S.doc.margin=S.doc.margin?0:.42;saveDoc();emit('layout');}},'-',
+    {icon:'download',label:'Save as PDF',run:savePdf},{icon:'image',label:'Save page as picture',run:go(()=>exportPng(p))},{icon:'pen',label:'Save ink as SVG',run:go(()=>exportSvg(p))},'-',{icon:'settings',label:'Settings',run:settings}]);
 }
 function picture(){const i=h('input',{type:'file',accept:'image/*',onchange:()=>i.files[0]&&insertImage(i.files[0]).catch(()=>toast('That picture could not be read.'))});i.click();}
 export async function insertImage(file){
@@ -91,7 +94,7 @@ function endFind(){if(!find)return;find.el.remove();find=null;mark();}
 function keys(e){
   if(!root.isConnected||e.target.closest?.('input,textarea,dialog'))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(c&&k==='z'){e.preventDefault();if(!S.study){clearSel();e.shiftKey?redo():undo();}}else if(c&&k==='y'){e.preventDefault();clearSel();redo();}else if(c&&k==='f'){e.preventDefault();search();}
-  else if(c&&k==='p'){e.preventDefault();exportPdf().catch(fail);}else if(c&&(k==='='||k==='+'))e.preventDefault(),view.zoomAt(view.V.w/2,view.V.h/2,1.25);else if(c&&k==='-')e.preventDefault(),view.zoomAt(view.V.w/2,view.V.h/2,.8);
+  else if(c&&k==='p'){e.preventDefault();savePdf();}else if(c&&(k==='='||k==='+'))e.preventDefault(),view.zoomAt(view.V.w/2,view.V.h/2,1.25);else if(c&&k==='-')e.preventDefault(),view.zoomAt(view.V.w/2,view.V.h/2,.8);
   else if(c&&k==='0'){e.preventDefault();view.zoomAt(view.V.w/2,view.V.h/2,view.fitZoom()/view.V.z);}
   else if(!c&&!e.altKey&&!S.study){const t={p:'pen',h:'marker',v:'veil',e:'eraser',l:'lasso',s:'shape',t:'text'}[k];if(t){e.preventDefault();setTool(t);}else if(e.key==='PageDown'||e.key==='ArrowRight'&&S.board)S.board?nextBoard():view.goPage(view.currentPage()+1);else if(e.key==='PageUp'||e.key==='ArrowLeft'&&S.board)view.goPage(view.currentPage()-1);else if(e.key==='Escape'){if(S.board)board();else clearSel();}}
 }

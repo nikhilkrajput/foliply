@@ -41,5 +41,11 @@ export function changeItems(items,patches){
   const set=v=>{items.forEach((s,i)=>{Object.assign(s,v[i]);invalidate(s);});db.put('strokes',...items).catch(fail);after(items);};
   exec({do(){set(patches);},undo(){set(before);}});
 }
+/** Put new items in place of old ones, as one step for undo. */
+export function replaceItems(old,items){
+  const t=Date.now();
+  exec({do(){old.forEach(s=>s.deletedAt=t);for(const s of items){const l=list(s);if(!l.includes(s))l.push(s);}db.put('strokes',...old,...items).catch(fail);after([...old,...items]);},
+    undo(){old.forEach(s=>s.deletedAt=null);for(const s of items){const l=list(s),i=l.indexOf(s);if(i>=0)l.splice(i,1);}db.put('strokes',...old).catch(fail);db.del('strokes',...items.map(s=>s.id)).catch(fail);after([...old,...items]);}});
+}
 export const strokesAt=(p,T)=>itemsAt(p,T);
 export{activeSheet};

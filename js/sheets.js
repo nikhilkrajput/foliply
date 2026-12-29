@@ -4,6 +4,7 @@ import{addSheet,saveSheet,deleteSheet,saveDoc}from'./model.js';
 import{V,redraw,currentPage,toScreen,pageW,composite}from'./view.js';
 import{drawInk}from'./render.js';
 import{clearSel,commitText}from'./tools.js';
+import{plies}from'./looks.js';
 import{h,ib,btn,menu,ask,toast,icon,closePanel,closePop}from'./ui.js';
 let tabs;
 export function mountSheets(root){
@@ -36,7 +37,7 @@ export async function fan(){
   const stage=h('div.fstage',{style:`width:${W*k}px;height:${pg.h*k}px`}),rows=h('div.frows',{role:'list'});
   const el=fanEl=h('div.fan',{role:'dialog','aria-label':'Sheets','data-hit':'1',onclick:e=>{if(e.target===el||e.target.classList.contains('fview'))closeFan();}},h('div.fview',{},stage),
     h('div.fside',{},h('h2',{},'Sheets'),h('p.hint',{},'Top sheet first. Drag to reorder, press to write on it.'),rows,h('div.row',{},btn('New sheet',async()=>{await fresh();if(fanEl)build();},'main','plus'),btn('Done',closeFan))));
-  document.body.append(el);
+  el.insertAdjacentHTML('afterbegin',plies);document.body.append(el);
   const base=h('div.film.basef');stage.append(base);
   composite(pg,k*d,{dark:darkPaper(pg),items:[]}).then(c=>{c.removeAttribute('style');base.append(c);});
   const gap=()=>Math.min(phone?50:86,(phone?180:380)/Math.max(1,S.sheets.length));

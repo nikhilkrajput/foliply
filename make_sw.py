@@ -1,9 +1,9 @@
 """Write sw.js with the exact file list and a content hash. Run after every change, before publishing."""
 import hashlib, json, pathlib
 root = pathlib.Path(__file__).parent
-skip = {"sw.js", "make_sw.py", "serve.py", "PLAN.md", "README.md", "package.json"}
+skip = {"sw.js", "make_sw.py", "serve.py", "PLAN.md", "PLAN-looks.md", "README.md", "package.json"}
 files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
-files = [f for f in files if f not in skip and not f.startswith(("tests/", ".")) and not f.endswith(("LICENSE", ".txt"))]
+files = [f for f in files if f not in skip and not f.startswith(("tests/", ".", "readers/")) and not f.endswith(("LICENSE", ".txt", ".md", ".wasm"))]
 h = hashlib.sha256()
 for f in files: h.update(f.encode() + (root / f).read_bytes())
 v = h.hexdigest()[:12]

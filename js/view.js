@@ -117,7 +117,7 @@ function swap(p,r,kind,s,reg){
       t.promise.then(()=>{if(r[kind]!==pl)return;x.setTransform(1,0,0,1,0,0);x.drawImage(t.canvas,0,0);t.canvas.width=0;pl.task=null;finish();}).catch(e=>{if(e?.name!=='RenderingCancelledException'){console.warn(e);finish();}});
       if(old){old.el.style.zIndex=1;}
     }else finish();
-  }else{drawTemplate(x,p,W,darkPaper(p));finish();}
+  }else{drawTemplate(x,p,W,true);finish();}
   inkPlate(p,pl);
   if(kind==='full')r.el.prepend(el);else r.el.insertBefore(el,r.el.querySelector('.chips'));
   if(old&&old.el.isConnected)r.el.insertBefore(old.el,kind==='full'?el.nextSibling:r.el.querySelector('.chips'));

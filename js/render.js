@@ -1,5 +1,5 @@
 // Drawing of ink, text, pictures, paper templates.
-import{S,inkOn,itemsAt,darkPaper,emit}from'./state.js';
+import{S,look,inkOn,itemsAt,darkPaper,emit}from'./state.js';
 import{PENS,tracePath}from'./stroke.js';
 import*as db from'./store.js';
 const cache=new WeakMap,imgs=new Map,pats=new Map;
@@ -45,6 +45,10 @@ export function drawItem(ctx,s,dark,o={}){
   }
   if(s.tool==='image'){const i=image(s.blobId);if(i.complete&&i.naturalWidth)ctx.drawImage(i,s.pts[0],s.pts[1],s.w,s.h);return;}
   const P=PENS[s.tool]||PENS.ball,c=path(s);
+  if(o.litho&&(s.tool==='marker'||s.tool==='veil')){ // e-ink: underline instead of a tint, solid veils
+    const v=s.tool==='veil',up=v&&o.study&&o.lifted?.has(s.id);ctx.save();ctx.strokeStyle='#000';ctx.lineCap='butt';ctx.lineWidth=v&&!up?s.size:up?1:3;if(!v||up)ctx.translate(0,s.size/2-1);ctx.stroke(c.p);
+    if(v&&o.study&&!up&&o.current===s.id){ctx.lineWidth=1.5;const b=s.bbox;ctx.strokeRect(b[0]-4,b[1]-4,b[2]-b[0]+8,b[3]-b[1]+8);}ctx.restore();return;
+  }
   if(s.tool==='veil'){
     const lifted=o.lifted?.has(s.id),mari=dark?'#FFC247':'#F2A900';
     ctx.lineCap='butt';ctx.lineJoin='round';ctx.lineWidth=s.size;ctx.strokeStyle=mari;
@@ -53,7 +57,7 @@ export function drawItem(ctx,s,dark,o={}){
     ctx.globalAlpha=1;return;
   }
   ctx.globalAlpha=s.tool==='marker'?(dark?.4:.55):P.alpha||1;
-  const ink=s.tool==='marker'?s.color:P.grain?grain(col,P.grain):col;
+  const ink=s.tool==='marker'?s.color:P.grain&&!o.litho?grain(col,P.grain):col;
   if(c.stroke){
     ctx.strokeStyle=ink;ctx.lineJoin='round';ctx.lineCap=P.flat?'butt':'round';ctx.lineWidth=P.flat?s.size:s.size*.8;ctx.stroke(c.p);
   }else{ctx.fillStyle=ink;ctx.fill(c.p);}
@@ -61,7 +65,7 @@ export function drawItem(ctx,s,dark,o={}){
 }
 /** Draw all items of a page into two contexts: hl (highlighter, blended) and ink. */
 export function drawInk(pg,hl,ink,opt={}){
-  const dark=opt.dark??darkPaper(pg),st=opt.study??S.study,o={study:!!st,lifted:st?.lifted,current:st?.current};
+  const dark=opt.dark??darkPaper(pg),st=opt.study??S.study,o={study:!!st,lifted:st?.lifted,current:st?.current,litho:opt.dark===undefined&&look()==='litho'};
   for(let s of opt.items||itemsAt(pg)){
     if(S.hidden.has(s.id)&&!opt.items)continue;
     const R=opt.rect,b=s.bbox;if(R&&(b[0]>R[2]||b[2]<R[0]||b[1]>R[3]||b[3]<R[1]))continue;
@@ -72,9 +76,11 @@ export function drawInk(pg,hl,ink,opt={}){
 const cut=(a,t)=>{let n=1;while(n*4<a.length&&a[n*4+3]<=t)n++;return a.subarray(0,n*4);};
 
 const C={light:{paper:'#FCFCFA',line:'#C3CEDC',strong:'#E08A8A',faint:'#DCE3EB'},dark:{paper:'#213832',line:'#41635B',strong:'#B08A4A',faint:'#31504A'},
- slate:{paper:'#1F3A34',line:'#41635B',strong:'#B08A4A',faint:'#31504A'}};
-export function drawTemplate(ctx,pg,W,dark){
-  const c=pg.template==='slate'?C.slate:dark?C.dark:C.light,{h}=pg,t=pg.template,ln=(x1,y1,x2,y2,k='line',w=.7)=>{ctx.strokeStyle=c[k];ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ carbon:{paper:'#24262D',line:'#484C57',strong:'#A07A4A',faint:'#383B45'},blueprint:{paper:'#1A4079',line:'#496896',strong:'#7FA3DC',faint:'#33558A'},litho:{paper:'#fff',line:'#000',strong:'#000',faint:'#000'},
+ board:{paper:'#1F3A34',line:'#41635B',strong:'#B08A4A',faint:'#31504A'}};
+/** on: true for the paper of the present look, false for plain light paper (export). */
+export function drawTemplate(ctx,pg,W,on){
+  const k0=on?look():'',c=pg.template==='slate'?C.board:C[k0]||(k0==='slate'?C.dark:C.light),{h}=pg,t=pg.template,ln=(x1,y1,x2,y2,k='line',w=.7)=>{ctx.strokeStyle=c[k];ctx.lineWidth=k0==='litho'?.5:w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
   ctx.fillStyle=c.paper;ctx.fillRect(0,0,W,h);
   if(t==='ruled'){for(let y=92;y<h-30;y+=24)ln(0,y,W,y);ln(68,0,68,h,'strong');}
   if(t==='grid'){for(let y=17;y<h;y+=17)ln(0,y,W,y,'faint',.6);for(let x=17;x<W;x+=17)ln(x,0,x,h,'faint',.6);}
