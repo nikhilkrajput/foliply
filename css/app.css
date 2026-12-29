@@ -7,10 +7,10 @@ button:disabled{opacity:.35;cursor:default}
 h1,h2,p{margin:0}h2{font:600 22px/1.2 var(--display)}
 .i{display:block;flex:none}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.end{justify-content:flex-end}
 .hint{color:var(--muted);font-size:13px}
-.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;transition:background var(--fast),transform var(--mid)}.ib:active:not(:disabled),.tb:active,.tab:active,.dot:active,.menu button:active{transform:scale(.97);transition-duration:var(--fast)}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;transition:background var(--fast),transform var(--mid)}.ib:active:not(:disabled),.tb:active,.tab:active,.dot:active,.menu button:active{scale:.97;transition-duration:var(--fast)}
 @media(hover:hover){.ib:hover:not(:disabled){background:var(--press)}}.ib:active:not(:disabled){background:var(--press)}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:var(--hair) solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap;transition:transform var(--fast)}
-.btn:active{transform:scale(.97)}.btn.main{background:var(--accent);color:var(--on-accent);border-color:transparent}.btn.bad{color:var(--danger);border-color:currentColor}
+.btn:active{scale:.97}.btn.main{background:var(--accent);color:var(--on-accent);border-color:transparent}.btn.bad{color:var(--danger);border-color:currentColor}
 input:not([type=range]):not([type=color]):not([type=checkbox]){height:46px;border:var(--hair) solid var(--line);border-radius:12px;background:var(--paper);padding:0 14px;font-size:16px;width:100%}
 
 /* shelf */
@@ -23,7 +23,7 @@ input:not([type=range]):not([type=color]):not([type=checkbox]){height:46px;borde
 .card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;animation:rise var(--slow) var(--ease) backwards;animation-delay:calc(var(--i)*30ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .cover{position:relative;aspect-ratio:3/4;width:100%;border-radius:4px 12px 12px 4px;display:block;text-align:left;box-shadow:var(--e1);transition:transform var(--mid) var(--ease),box-shadow var(--mid)}
-@media(hover:hover){.cover:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:var(--e2)}}.cover:active{transform:scale(.97)}
+@media(hover:hover){.cover:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:var(--e2)}}.cover:active{scale:.97}
 .cover>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}.cover img{border-radius:inherit;width:100%;height:100%;object-fit:cover;object-position:top;display:block;background:#fff}
 .cover strong{position:absolute;left:14%;right:12px;top:13%;font:700 22px/1.08 var(--display);font-stretch:84%;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .cover.pdf{border-radius:4px;border:var(--hair) solid var(--line)}
@@ -66,6 +66,8 @@ input:not([type=range]):not([type=color]):not([type=checkbox]){height:46px;borde
 .disc{width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;background:var(--surface);border:var(--hair) solid var(--line);box-shadow:var(--e2)}
 .disc i{position:absolute;left:50%;top:50%;width:calc(var(--q)*2);height:calc(var(--q)*2);border-radius:50%;border:var(--hair) solid var(--line);transform:translate(-50%,-50%)}
 .fresh .disc{animation:bloom var(--mid) var(--ease)}@keyframes bloom{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+/* pressed buttons on the dial must stay where they are, or the click misses them */
+.dock>:active{scale:none!important}.dot:active::before{transform:scale(.88)}
 .dock.shut .disc{display:none}
 .tool{width:48px;height:48px;border-radius:50%}.small .tool{width:46px;height:46px}.tool.on{background:var(--text);color:var(--surface)}.tool.on:hover{background:var(--text)!important}
 .tool.inked::after{content:"";position:absolute;bottom:5px;left:50%;width:14px;height:3px;border-radius:2px;margin-left:-7px;background:var(--ink)}
@@ -139,7 +141,7 @@ dialog{color:inherit;background:var(--surface);border:var(--hair) solid var(--li
 /* first rows of the shelf */
 .cont{display:grid;grid-template-columns:minmax(120px,200px) auto minmax(0,1fr);gap:28px;align-items:center;margin-bottom:36px}.cont .leaf{height:min(266px,58vw);border-radius:4px;box-shadow:var(--e1);display:block;background:var(--paper)}.cont h2{font-size:clamp(22px,3vw,32px);overflow-wrap:anywhere}.cont .say{display:grid;gap:10px;justify-items:start}.cont .row{margin-top:8px}.cont .btn{min-height:52px;padding:0 28px}
 .sub{font:600 13px/1 var(--ui);color:var(--muted);margin:0 0 14px}
-.ghosts{display:grid;grid-template-columns:repeat(4,120px);gap:16px;margin-bottom:36px}.ghost{display:grid;gap:8px;font-size:13px;font-weight:600;justify-items:center;transition:transform var(--mid)}.ghost:active{transform:scale(.97)}.ghost svg{width:100%;aspect-ratio:3/4;border:1.5px dashed var(--muted);border-radius:4px 12px 12px 4px;background:var(--paper)}.ghost:nth-child(n) svg *{stroke:var(--muted);fill:none;stroke-width:1;opacity:.55}
+.ghosts{display:grid;grid-template-columns:repeat(4,120px);gap:16px;margin-bottom:36px}.ghost{display:grid;gap:8px;font-size:13px;font-weight:600;justify-items:center;transition:transform var(--mid)}.ghost:active{scale:.97}.ghost svg{width:100%;aspect-ratio:3/4;border:1.5px dashed var(--muted);border-radius:4px 12px 12px 4px;background:var(--paper)}.ghost:nth-child(n) svg *{stroke:var(--muted);fill:none;stroke-width:1;opacity:.55}
 @media(max-width:699px){.cont{grid-template-columns:42% minmax(0,1fr);gap:18px 20px}.cont .leaf{display:none}.ghosts{grid-template-columns:repeat(4,1fr);gap:10px}}
 
 /* tracing ply: one flat tint, one even blur, one hairline. Solid while a pen is down. */
@@ -151,7 +153,7 @@ dialog{color:inherit;background:var(--surface);border:var(--hair) solid var(--li
 .fan>.plies{position:absolute;z-index:0;opacity:0;transition:opacity var(--slow)}.fan.in>.plies{opacity:1}.fview,.fside{position:relative;z-index:1}
 
 /* Litho: black on white, nothing moves, pressed means inverted */
-[data-look=litho] :is(.ib,.tb,.btn,.tab,.menu button,.dot,.ghost,.cover):active{background:#000;color:#fff;transform:none}[data-look=litho] .cover:hover{transform:none}
+[data-look=litho] :is(.ib,.tb,.btn,.tab,.menu button,.dot,.ghost,.cover):active{background:#000;color:#fff;scale:none}[data-look=litho] .cover:hover{transform:none}
 [data-look=litho] :is(.ib,.tb,.menu button):hover{outline:1.5px solid #000;outline-offset:-2px}[data-look=litho] .menu button.on{outline:2px solid #000;outline-offset:-3px}
 [data-look=litho] dialog{border:2px solid #000;box-shadow:none}[data-look=litho] dialog::backdrop{background:none}[data-look=litho] .card{animation:none}
 [data-look=litho] .sprog{border-bottom:1.5px solid #000}

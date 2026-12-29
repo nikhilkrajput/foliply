@@ -1,4 +1,4 @@
-# Foliply 0.2.1
+# Foliply 0.2.2
 
 Write in thin, named sheets of ink over any PDF or notebook page. Rewind the ink, hide parts to test yourself, mark the margins. Open it: https://nikhilkrajput.github.io/foliply/
 

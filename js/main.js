@@ -3,7 +3,7 @@ import*as db from'./store.js';
 import{S,cfg,loadCfg,setCfg,on,emit,isDark,look}from'./state.js';
 import{mountShelf}from'./shelf.js';
 import{buildDesk,openDesk,leaveDesk}from'./desk.js';
-import{flush}from'./history.js';
+import{flush,canUndo}from'./history.js';
 import{commitText}from'./tools.js';
 import{makeWelcome}from'./welcome.js';
 import{toast,h,closePanel}from'./ui.js';
@@ -32,6 +32,13 @@ export async function boot(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.doc){commitText();flush();}});addEventListener('pagehide',()=>S.doc&&flush());
   addEventListener('pointerdown',()=>navigator.storage?.persist?.(),{once:true});
   const local=['localhost','127.0.0.1'].includes(location.hostname);
-  if('serviceWorker'in navigator&&isSecureContext&&(!local||location.search.includes('sw')))navigator.serviceWorker.register('sw.js').then(r=>r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('A new version is ready.','Reload',()=>{w.postMessage('go');navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});});});})).catch(console.warn);
+  if('serviceWorker'in navigator&&isSecureContext&&(!local||location.search.includes('sw'))){
+    // a new version takes over by itself: at once on the shelf or just after opening, otherwise when the reader leaves the notebook
+    const had=!!navigator.serviceWorker.controller,t0=performance.now();let due=false;
+    const fresh=()=>{commitText();flush();setTimeout(()=>location.reload(),250);};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||due)return;due=true;if(!S.doc||performance.now()-t0<4000&&!canUndo())fresh();else toast('A new version is ready.','Reload',fresh);});
+    addEventListener('hashchange',()=>{if(due&&!location.hash.startsWith('#/doc/'))setTimeout(fresh,300);});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.waiting?.postMessage('go');document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(console.warn);
+  }
 }
 boot();
